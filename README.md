@@ -8,6 +8,7 @@ A lightweight browser-based viewer for images and TIFF stacks on remote machines
 - Frame-by-frame scrubbing for z-stacks and time series (slider, arrow keys, play/pause)
 - Adjustable contrast (min/max sliders, auto-contrast at 2nd/98th percentile)
 - Handles uint8, uint16, int16, and float32 data
+- PDF reader (PDF.js): continuous scroll, selectable and searchable text, zoom and fit-to-width, dark mode, and it remembers your page per file
 - Python helpers for displaying numpy arrays and matplotlib figures
 - Runs on localhost behind an SSH tunnel — no data leaves the machine
 
@@ -61,6 +62,7 @@ Then:
 
 ```bash
 view /path/to/image.tiff        # prints a clickable URL
+view paper.pdf                   # opens the PDF reader
 view .                           # lists all images in current directory
 ```
 
@@ -91,11 +93,21 @@ Each call prints a clickable `http://localhost:8089/view?path=...` URL.
 
 Navigate to `http://localhost:8089/view?path=/absolute/path/to/file.tiff`
 
+## PDF reader
+
+PDFs open in a reader built on [PDF.js](https://mozilla.github.io/pdf.js/), vendored in `static/pdfjs/` (version in `static/pdfjs/VERSION`). Pages render lazily as you scroll, and the text layer lets you select, copy, and search with Ctrl+F.
+
+Keys: `+`/`-` zoom, `w` fit width, `f` fit page, `d` dark mode, `g` go to page. Arrow keys, PgUp/PgDn, and Space scroll.
+
+The last page, zoom, and dark-mode setting are saved per file in the browser's localStorage. Add `#page=N` to the URL to open at a specific page.
+
 ## Claude Code integration
 
-To let Claude Code use the viewer, add the `show-image.md` skill to your project:
+To let Claude Code use the viewer, install `show-image.md` as a skill. Claude Code loads skills from folders containing a `SKILL.md`, so link the file into one:
 
 ```bash
-mkdir -p /path/to/project/.claude/skills
-ln -s /path/to/scientific_web_viewer/show-image.md /path/to/project/.claude/skills/show-image.md
+mkdir -p ~/.claude/skills/show-image
+ln -s /path/to/scientific_web_viewer/show-image.md ~/.claude/skills/show-image/SKILL.md
 ```
+
+Use `/path/to/project/.claude/skills/` instead of `~/.claude/skills/` to install it for one project only.

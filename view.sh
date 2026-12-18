@@ -4,6 +4,7 @@
 #
 # Usage: view /path/to/image.tiff
 #        view /path/to/file.nwb
+#        view /path/to/paper.pdf
 #        view image.png
 #        view .  (lists images in current directory)
 
@@ -23,7 +24,7 @@ view() {
         local dir
         dir="$(cd "$target" && pwd)"
         echo "Images in $dir:"
-        find "$dir" -maxdepth 1 \( -iname '*.tif' -o -iname '*.tiff' -o -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.bmp' -o -iname '*.gif' -o -iname '*.webp' -o -iname '*.nwb' \) -printf '%f\n' 2>/dev/null | sort | while read -r f; do
+        find "$dir" -maxdepth 1 \( -iname '*.tif' -o -iname '*.tiff' -o -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.bmp' -o -iname '*.gif' -o -iname '*.webp' -o -iname '*.nwb' -o -iname '*.pdf' \) -printf '%f\n' 2>/dev/null | sort | while read -r f; do
             local full="$dir/$f"
             local encoded
             encoded="$(python3 -c "import urllib.parse, sys; print(urllib.parse.quote(sys.argv[1]))" "$full")"

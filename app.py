@@ -1,5 +1,5 @@
 """
-Lightweight image/TIFF/NWB viewer served over HTTP.
+Lightweight image/TIFF/NWB/PDF viewer served over HTTP.
 Run behind an SSH tunnel: ssh -L 8089:localhost:8089 bantin@129.236.160.85
 """
 
@@ -21,6 +21,7 @@ app = Flask(__name__)
 
 ALLOWED_EXTENSIONS = {
     ".tif", ".tiff", ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp", ".nwb",
+    ".pdf",
 }
 
 # ---------------------------------------------------------------------------
@@ -679,6 +680,27 @@ showFrame(0);
 # Original TIFF/image viewer template (unchanged)
 # ---------------------------------------------------------------------------
 
+PDF_TEMPLATE = """<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>{{ filename }}</title>
+<link rel="stylesheet" href="/static/pdf_viewer.css">
+</head>
+<body data-path="{{ filepath }}">
+<div id="toolbar">
+  <span class="path" title="{{ filepath }}">{{ filepath }}</span>
+  <input id="page-input" type="text" title="Go to page (g)"> <span id="page-count"></span>
+  <button id="zoom-out" title="Zoom out (-)">&minus;</button>
+  <span id="zoom-label"></span>
+  <button id="zoom-in" title="Zoom in (+)">+</button>
+  <button id="fit-width" title="Fit width (w)">Width</button>
+  <button id="fit-page" title="Fit page (f)">Page</button>
+  <button id="dark" title="Dark mode (d)">Dark</button>
+</div>
+<div id="viewer"></div>
+<script type="module" src="/static/pdf_viewer.js"></script>
+</body></html>
+"""
+
+
 HTML_TEMPLATE = r"""
 <!DOCTYPE html>
 <html lang="en">
@@ -1050,6 +1072,7 @@ def index():
     <p>Use the <code>view</code> command in your terminal to open an image:</p>
     <pre>view /path/to/image.tiff</pre>
     <pre>view /path/to/file.nwb</pre>
+    <pre>view /path/to/paper.pdf</pre>
     </body></html>
     """
 
@@ -1067,6 +1090,11 @@ def view_image():
     ext = Path(filepath).suffix.lower()
     if ext not in ALLOWED_EXTENSIONS:
         abort(400, f"Unsupported file type: {ext}")
+
+    if ext == ".pdf":
+        return render_template_string(
+            PDF_TEMPLATE, filename=Path(filepath).name, filepath=filepath,
+        )
 
     # NWB files go to the table-of-contents page
     if ext == ".nwb":
@@ -1361,4 +1389,5 @@ if __name__ == "__main__":
     print(f"Starting image viewer on http://{args.host}:{args.port}")
     print("Use: view /path/to/image.tiff")
     print("     view /path/to/file.nwb")
+    print("     view /path/to/paper.pdf")
     app.run(host=args.host, port=args.port, debug=False)

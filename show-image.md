@@ -1,6 +1,11 @@
+---
+name: show-image
+description: Show the user images, TIFF stacks, PDFs, numpy arrays, or matplotlib figures in their browser through the local web viewer on localhost:8089. Use whenever there is data, a plot, an image, or a PDF to show the user.
+---
+
 # show-image
 
-Display images, numpy arrays, and matplotlib figures in the browser via the local web viewer.
+Display images, PDFs, numpy arrays, and matplotlib figures in the browser via the local web viewer.
 
 A Flask server runs on localhost:8089 and renders images (including TIFF stacks with a z-slider and contrast controls) in the browser. The user accesses it through an SSH tunnel.
 
@@ -71,4 +76,5 @@ Then call `show_array(arr)`, `show_figure(fig)`, or `show("/path/to/file.tiff")`
 - Temp files go to `/tmp/web_viewer_temp/` and can be cleaned up freely.
 - For TIFF stacks: the viewer supports scrubbing through frames, play/pause, and contrast adjustment.
 - For standard images (PNG, JPG): they display directly in the browser.
+- For PDFs: `show("/path/to/paper.pdf")` opens a PDF reader with selectable text, zoom, and dark mode. Append `#page=N` to the printed URL to point the user at a specific page.
 - Always use `matplotlib.use('Agg')` before importing pyplot, since there's no display server.
